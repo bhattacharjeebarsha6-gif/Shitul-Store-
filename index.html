@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shitul Store</title>
+
+<style>
+body{background:#0d0d0d; color:white; font-family:Arial; margin:0;}
+.header{
+    position:fixed; top:0; width:100%;
+    background:#1f1f1f; padding:15px; text-align:center;
+    font-size:22px; font-weight:bold;
+    border-bottom:1px solid #333; z-index:10;
+}
+.container{padding:20px; margin-top:70px;}
+.post{
+    background:#161616; padding:15px;
+    border-radius:10px; margin-bottom:15px;
+    border:1px solid #2d2d2d;
+}
+img{width:100%; border-radius:10px;}
+video{width:100%; border-radius:10px;}
+.app-box{display:flex; align-items:center; gap:15px;}
+.app-box img{width:60px; height:60px; border-radius:12px;}
+.app-box a{color:#4da3ff; text-decoration:none;}
+</style>
+</head>
+
+<body>
+
+<div class="header">📱 Shitul Store</div>
+
+<div class="container" id="showPosts"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAStObYMoCmqC6cHGao2u44aKNYilEpeIA",
+  authDomain: "siginvist.firebaseapp.com",
+  databaseURL: "https://siginvist-default-rtdb.firebaseio.com",
+  projectId: "siginvist",
+  storageBucket: "siginvist.firebasestorage.app",
+  messagingSenderId: "59080534446",
+  appId: "1:59080534446:web:090d070db826ec5dea003f",
+  measurementId: "G-40WREH1XMC"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const showBox = document.getElementById("showPosts");
+
+onValue(ref(db, "posts"), (snapshot)=>{
+    showBox.innerHTML = "";
+    snapshot.forEach(child => {
+        let p = child.val();
+
+        if(p.type === "photo"){
+            showBox.innerHTML += `<div class="post"><img src="${p.url}"></div>`;
+        }
+        else if(p.type === "video"){
+            showBox.innerHTML += `<div class="post"><video controls><source src="${p.url}"></video></div>`;
+        }
+        else if(p.type === "news"){
+            showBox.innerHTML += `<div class="post"><p>${p.text}</p></div>`;
+        }
+        else if(p.type === "app"){
+            showBox.innerHTML += `
+            <div class="post">
+                <div class="app-box">
+                    <img src="${p.logo}">
+                    <div>
+                        <h3>${p.name}</h3>
+                        <a href="${p.download}">Download</a>
+                    </div>
+                </div>
+            </div>`;
+        }
+    });
+});
+</script>
+
+</body>
+</html>
